@@ -162,7 +162,13 @@
   };
 
   const DEVICE_KEY = "iqcar-device";
-  const HEAD_UNIT_MODEL = /uis7862|uis8581|ums512|ums9230|sc9863|sp9863|sc9853|ac8227|ac8257|px[56]|t3l|t507|natv|fyt|syu|8227l|carplay|headunit|head unit/i;
+  const HEAD_UNIT_MODEL = new RegExp([
+    "uis7862", "uis7870", "uis8141", "uis8581", "ums512", "ums9230", "sc9863", "sp9863", "sc9853", "sc7731",
+    "ac8227", "ac8257", "8227l", "mt8259", "mt8666", "mt8667", "\\bpx[3456]\\b", "px30", "rk3188", "rk3399",
+    "\\bt3l\\b", "\\bt507\\b", "\\bts10\\b", "\\bts18\\b", "\\bcc3\\b", "teyes", "fyt", "\\bsyu\\b", "natv",
+    "joying", "atoto", "dasaita", "isudar", "eonon", "xtrons", "pumpkin", "seicane", "junsun", "ownice",
+    "hizpo", "erisin", "mekede", "autoradio", "car ?radio", "car ?stereo", "car ?play", "head ?unit",
+  ].join("|"), "i");
 
   const ICONS = {
     car: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>',
@@ -213,7 +219,7 @@
       const long = Math.max(screen.width, screen.height);
       const short = Math.min(screen.width, screen.height) || 1;
       const landscape = window.matchMedia && window.matchMedia("(orientation: landscape)").matches;
-      if (!mobile && landscape && long / short >= 1.55) return "car";
+      if (!mobile && landscape && long / short >= 1.65) return "car";
       return "phone";
     }
     return "desktop";

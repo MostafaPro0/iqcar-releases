@@ -22,7 +22,7 @@
   } catch (_) {}
 })();
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="site-header">
@@ -57,6 +57,15 @@
         <h1 data-i18n="headline">عربيتك أذكى، من غير إنترنت</h1>
         <p class="lead" data-i18n="lead">آي كيو كار بيحوّل شاشة العربية لمنظومة قيادة ذكية: بيسجّل رحلاتك بالـ GPS، وينبّهك لو نسيت النور أو فرامل اليد، ويتحكّم في موسيقى موبايلك، ويسجّل الرجوع والمواقف — كله أوفلاين.</p>
 
+        <div class="device-banner" id="device-banner" hidden>
+          <span class="device-icon" id="device-icon" aria-hidden="true"></span>
+          <div class="device-copy">
+            <strong id="device-title"></strong>
+            <p id="device-body"></p>
+            <p class="site-address" id="site-address" hidden dir="ltr">mostafapro0.github.io/iqcar-releases</p>
+          </div>
+        </div>
+
         <div class="cta-row">
           <a class="btn btn-primary btn-lg" id="primary-link" href="https://github.com/MostafaPro0/iqcar-releases/releases/latest">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
@@ -67,6 +76,7 @@
           </a>
           <a class="btn btn-outline" href="#install" data-i18n="howToInstall">إزاي أسطّبه؟</a>
         </div>
+        <button class="device-switch" id="device-switch" type="button" hidden></button>
         <p class="note" id="status-note" data-i18n="autoUpdateNote">الموقع بيعرض آخر إصدار تلقائياً، والتطبيق نفسه بيحدّث نفسه من الإعدادات ← تحديث التطبيق.</p>
 
         <dl class="spec-strip">
@@ -186,6 +196,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

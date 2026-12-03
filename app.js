@@ -49,6 +49,15 @@
       loadFailed: "مقدرناش نجيب آخر إصدار دلوقتي — الزرار هيفتح صفحة الإصدارات على GitHub.",
       latestTag: "الأحدث",
       download: "تحميل",
+      carTitle: "إنت فاتح من شاشة العربية ✓",
+      carBody: "ده المكان الصح. دوس «تحميل التطبيق» وسطّبه على الشاشة دي على طول.",
+      phoneTitle: "التطبيق ده لشاشة العربية بس",
+      phoneBody: "آي كيو كار لازم يتسطّب على شاشة العربية نفسها، مش على الموبايل. افتح متصفح الشاشة واكتب العنوان ده:",
+      desktopTitle: "التسطيب بيكون على شاشة العربية",
+      desktopBody: "افتح العنوان ده من متصفح شاشة العربية، أو نزّل الملف على فلاشة ووصّلها بالشاشة:",
+      downloadForCar: "تحميل للنقل للعربية (APK)",
+      switchToCar: "أنا فاتح من شاشة العربية",
+      switchToOther: "مش شاشة عربية؟",
     },
     en: {
       brand: "IQ Car",
@@ -92,6 +101,15 @@
       loadFailed: "Couldn't load the latest release right now — the button opens the GitHub releases page.",
       latestTag: "Latest",
       download: "Download",
+      carTitle: "You're on the car's head unit ✓",
+      carBody: "This is the right place. Tap Download and install it right here on this screen.",
+      phoneTitle: "This app is for the car's head unit only",
+      phoneBody: "IQ Car must be installed on the car's screen itself, not on a phone. Open the head unit's browser and type this address:",
+      desktopTitle: "Install it on the car's head unit",
+      desktopBody: "Open this address in the head unit's browser, or copy the file to a USB stick and plug it into the screen:",
+      downloadForCar: "Download to move to the car (APK)",
+      switchToCar: "I'm on the car's screen",
+      switchToOther: "Not a car screen?",
     },
   };
 
@@ -128,18 +146,32 @@
 
   const STEPS = {
     ar: [
-      ["افتح الصفحة دي من متصفح الشاشة", "أو نزّل ملف الـ APK على فلاشة ووصّلها بالشاشة."],
+      ["التسطيب لازم يكون على شاشة العربية نفسها", "التطبيق بيقرا النور والكونتاكت والفتيس والبلوتوث من الشاشة، فمش هيشتغل على موبايل."],
+      ["افتح الصفحة دي من متصفح الشاشة", "اكتب العنوان mostafapro0.github.io/iqcar-releases — أو نزّل ملف الـ APK على فلاشة ووصّلها بالشاشة."],
       ["دوس «تحميل التطبيق» وافتح الملف", "لو طلب إذن «تثبيت من مصادر غير معروفة» وافق للمتصفح أو مدير الملفات."],
       ["افتح آي كيو كار ووافق على الأذونات", "الموقع (GPS) والكاميرا والمايك والإشعارات — عشان التسجيل والتنبيهات تشتغل."],
-      ["التحديثات بعد كده تلقائي", "من الإعدادات ← تحديث التطبيق، من غير ما ترجع للصفحة دي."],
+      ["التحديثات بعد كده تلقائي", "من الإعدادات ← تحديث التطبيق جوه العربية، من غير ما ترجع للصفحة دي."],
     ],
     en: [
-      ["Open this page in the head unit's browser", "Or put the APK on a USB stick and plug it into the head unit."],
+      ["It must be installed on the car's screen itself", "The app reads the lights, ignition, gear and Bluetooth from the head unit, so it won't work on a phone."],
+      ["Open this page in the head unit's browser", "Type mostafapro0.github.io/iqcar-releases — or copy the APK to a USB stick and plug it into the screen."],
       ["Tap Download and open the file", "If it asks to allow installs from unknown sources, allow it for the browser or file manager."],
       ["Open IQ Car and grant the permissions", "Location (GPS), camera, microphone and notifications — so recording and alerts work."],
-      ["Later updates are automatic", "From Settings → Update app, without coming back here."],
+      ["Later updates are automatic", "From Settings → Update app inside the car, without coming back here."],
     ],
   };
+
+  const DEVICE_KEY = "iqcar-device";
+  const HEAD_UNIT_MODEL = /uis7862|uis8581|ums512|ums9230|sc9863|sp9863|sc9853|ac8227|ac8257|px[56]|t3l|t507|natv|fyt|syu|8227l|carplay|headunit|head unit/i;
+
+  const ICONS = {
+    car: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+    desktop: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  };
+
+  let device = "desktop";
+  let detectedModel = "";
 
   let releases = null;
   let language = chooseLanguage();
@@ -159,6 +191,58 @@
       if (saved === "dark" || saved === "light") return saved;
     } catch (_) {}
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function savedDevice() {
+    try {
+      const v = localStorage.getItem(DEVICE_KEY);
+      if (v === "car" || v === "phone" || v === "desktop") return v;
+    } catch (_) {}
+    return null;
+  }
+
+  function guessDevice() {
+    const saved = savedDevice();
+    if (saved) return saved;
+    const ua = navigator.userAgent || "";
+    if (HEAD_UNIT_MODEL.test(ua) || HEAD_UNIT_MODEL.test(detectedModel)) return "car";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "phone";
+    if (/Android/i.test(ua)) {
+      const hinted = navigator.userAgentData && navigator.userAgentData.mobile;
+      const mobile = hinted || /Mobile/i.test(ua);
+      const long = Math.max(screen.width, screen.height);
+      const short = Math.min(screen.width, screen.height) || 1;
+      const landscape = window.matchMedia && window.matchMedia("(orientation: landscape)").matches;
+      if (!mobile && landscape && long / short >= 1.55) return "car";
+      return "phone";
+    }
+    return "desktop";
+  }
+
+  function applyDevice() {
+    const text = TEXT[language];
+    const banner = document.getElementById("device-banner");
+    const link = document.getElementById("primary-link");
+    const label = link.querySelector("[data-i18n='downloadApk']");
+    const address = document.getElementById("site-address");
+    const toggle = document.getElementById("device-switch");
+
+    banner.classList.remove("is-car", "is-warn");
+    banner.classList.add(device === "car" ? "is-car" : "is-warn");
+    document.getElementById("device-icon").innerHTML = ICONS[device];
+    document.getElementById("device-title").textContent =
+      device === "car" ? text.carTitle : device === "phone" ? text.phoneTitle : text.desktopTitle;
+    document.getElementById("device-body").textContent =
+      device === "car" ? text.carBody : device === "phone" ? text.phoneBody : text.desktopBody;
+    address.hidden = device === "car";
+    banner.hidden = false;
+
+    label.textContent = device === "car" ? text.downloadApk : text.downloadForCar;
+    link.classList.toggle("btn-primary", device === "car");
+    link.classList.toggle("btn-outline", device !== "car");
+
+    toggle.textContent = device === "car" ? text.switchToOther : text.switchToCar;
+    toggle.hidden = false;
   }
 
   function escapeHtml(s) {
@@ -347,6 +431,7 @@
     applySteps();
     applyLatest();
     applyChangelog();
+    applyDevice();
   }
 
   document.getElementById("language-toggle").addEventListener("click", () => {
@@ -361,7 +446,26 @@
     document.documentElement.dataset.theme = theme;
   });
 
+  document.getElementById("device-switch").addEventListener("click", () => {
+    device = device === "car" ? (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "desktop") : "car";
+    try { localStorage.setItem(DEVICE_KEY, device); } catch (_) {}
+    applyDevice();
+  });
+
+  device = guessDevice();
   render();
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(["model"])
+      .then((v) => {
+        detectedModel = (v && v.model) || "";
+        const next = guessDevice();
+        if (next !== device) {
+          device = next;
+          applyDevice();
+        }
+      })
+      .catch(() => {});
+  }
   fetch(API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-cache" })
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status));

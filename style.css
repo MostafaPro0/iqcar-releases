@@ -152,6 +152,62 @@ h1 {
 
 .lead { font-size: 1.1rem; color: var(--text-2); margin: 0 0 24px; }
 
+.device-banner {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin: 0 0 18px;
+  border: 1.5px solid;
+}
+
+.device-banner[hidden] { display: none; }
+
+.device-banner.is-car {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+.device-banner.is-warn {
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--warning) 50%, transparent);
+  color: var(--warning);
+}
+
+.device-icon { flex: none; margin-top: 2px; }
+.device-copy strong { display: block; font-size: 1.1rem; font-weight: 900; }
+.device-copy p { margin: 4px 0 0; color: var(--text); font-weight: 600; }
+
+.site-address {
+  display: inline-block;
+  margin-top: 10px !important;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed currentColor;
+  font-weight: 900 !important;
+  font-size: 1.05rem;
+  letter-spacing: 0.2px;
+  user-select: all;
+}
+
+.site-address[hidden], .device-switch[hidden] { display: none; }
+
+.device-switch {
+  margin-top: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 .btn {

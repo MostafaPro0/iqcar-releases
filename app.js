@@ -1,0 +1,380 @@
+(() => {
+  const REPO = "MostafaPro0/iqcar-releases";
+  const API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
+  const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
+  const LANGUAGE_KEY = "iqcar-language";
+  const THEME_KEY = "iqcar-theme";
+  const BYTES_PER_MEGABYTE = 1024 * 1024;
+
+  const TEXT = {
+    ar: {
+      brand: "آي كيو كار",
+      title: "آي كيو كار · IQ Car — تحميل",
+      featuresNav: "المزايا",
+      installNav: "التسطيب",
+      changelogNav: "الإصدارات",
+      contactNav: "تواصل معانا",
+      eyebrow: "لشاشة ميتسوبيشي لانسر · أندرويد",
+      headline: "عربيتك أذكى، من غير إنترنت",
+      lead: "آي كيو كار بيحوّل شاشة العربية لمنظومة قيادة ذكية: بيسجّل رحلاتك بالـ GPS، وينبّهك لو نسيت النور أو فرامل اليد، ويتحكّم في موسيقى موبايلك، ويسجّل الرجوع والمواقف — كله أوفلاين.",
+      downloadApk: "تحميل التطبيق (APK)",
+      howToInstall: "إزاي أسطّبه؟",
+      autoUpdateNote: "الموقع بيعرض آخر إصدار تلقائياً، والتطبيق نفسه بيحدّث نفسه من الإعدادات ← تحديث التطبيق.",
+      spec1Title: "أوفلاين بالكامل",
+      spec1Desc: "مفيش إنترنت في أي حاجة",
+      spec2Title: "عربي وإنجليزي",
+      spec2Desc: "فاتح وغامق، ومقاس شاشة 2000×1200",
+      spec3Title: "بيقرا العربية",
+      spec3Desc: "النور والكونتاكت والفتيس من الشاشة",
+      featuresTitle: "كل اللي بيعمله",
+      featuresSub: "مزايا معمولة مخصوص لعربية لانسر وشاشتها.",
+      shotCluster: "عدّاد السرعة والتسجيل التلقائي للرحلات",
+      shotBt: "كارت موسيقى البلوتوث: اسم الأغنية والتحكّم",
+      shotLog: "سجل التشغيلات: الكونتاكت والنور والرجوع والمواقف",
+      installTitle: "التسطيب على الشاشة",
+      changelogTitle: "سجل الإصدارات",
+      changelogSub: "كل إصدار اتنشر، الأحدث الأول.",
+      contactTitle: "تواصل معانا",
+      contactSub: "عندك سؤال أو فكرة أو مشكلة؟ كلّم المطوّر على طول.",
+      developerName: "مصطفى محمد",
+      developerRole: "مطوّر آي كيو كار",
+      contactWhatsApp: "واتساب",
+      contactCall: "اتصال",
+      contactEmail: "إيميل",
+      switchTo: "English",
+      version: (v) => `الإصدار ${v}`,
+      whatsNew: (v) => `الجديد في ${v}`,
+      megabytes: (v) => `${v} ميجا`,
+      footer: (v, d) => `آي كيو كار ${v} · ${d}`,
+      loadFailed: "مقدرناش نجيب آخر إصدار دلوقتي — الزرار هيفتح صفحة الإصدارات على GitHub.",
+      latestTag: "الأحدث",
+      download: "تحميل",
+    },
+    en: {
+      brand: "IQ Car",
+      title: "IQ Car — Smart cockpit for the Lancer head unit",
+      featuresNav: "Features",
+      installNav: "Install",
+      changelogNav: "Releases",
+      contactNav: "Contact",
+      eyebrow: "For the Mitsubishi Lancer head unit · Android",
+      headline: "A smarter car, no internet needed",
+      lead: "IQ Car turns the car's head unit into a smart cockpit: it records your trips by GPS, warns you about lights or the handbrake, controls your phone's music, and logs reversing and parking — all offline.",
+      downloadApk: "Download the app (APK)",
+      howToInstall: "How to install",
+      autoUpdateNote: "This page always shows the latest release, and the app updates itself from Settings → Update app.",
+      spec1Title: "Fully offline",
+      spec1Desc: "No internet for anything",
+      spec2Title: "Arabic & English",
+      spec2Desc: "Light and dark, built for 2000×1200",
+      spec3Title: "Reads the car",
+      spec3Desc: "Lights, ignition and reverse gear",
+      featuresTitle: "What it does",
+      featuresSub: "Built specifically for the Lancer and its head unit.",
+      shotCluster: "Speedometer and automatic trip recording",
+      shotBt: "Bluetooth music card: track name and controls",
+      shotLog: "Ignition log: ignition, lights, reverse and parking",
+      installTitle: "Installing on the head unit",
+      changelogTitle: "Release history",
+      changelogSub: "Every published release, newest first.",
+      contactTitle: "Contact us",
+      contactSub: "Questions, ideas or a problem? Reach the developer directly.",
+      developerName: "Mostafa Mohamed",
+      developerRole: "IQ Car developer",
+      contactWhatsApp: "WhatsApp",
+      contactCall: "Call",
+      contactEmail: "Email",
+      switchTo: "العربية",
+      version: (v) => `Version ${v}`,
+      whatsNew: (v) => `What's new in ${v}`,
+      megabytes: (v) => `${v} MB`,
+      footer: (v, d) => `IQ Car ${v} · ${d}`,
+      loadFailed: "Couldn't load the latest release right now — the button opens the GitHub releases page.",
+      latestTag: "Latest",
+      download: "Download",
+    },
+  };
+
+  const FEATURES = {
+    ar: [
+      ["🗺️", "تسجيل الرحلات بالـ GPS", "تسجيل تلقائي من غير ما تدوس حاجة: المسافة والمدة ومتوسط وأقصى سرعة ومسار كل رحلة، وتوقيت من الـ GPS نفسه."],
+      ["💡", "تنبيهات العربية", "«نسيت النور منوّر» لما تقفل العربية، «الدنيا ليل والنور مطفي» بحساب المغرب من مكانك، وتنبيه فرامل اليد."],
+      ["🎵", "موسيقى البلوتوث", "اسم الأغنية والفنان وشريط التقدّم، والسابق والتشغيل والتالي لموبايلك مباشرة من الرئيسية."],
+      ["↩️", "كاميرا وتسجيل الرجوع", "تسجيل فيديو تلقائي لما تحط رجوع، من إشارة الفتيس الحقيقية، مع عدّاد مرات الرجوع."],
+      ["🅿️", "ركنت فين؟", "لما تقفل العربية مكانك بيتسجّل، وتفتحه على الخريطة بضغطة."],
+      ["📋", "سجل التشغيلات", "كل حدث لوحده: فتح وقفل الكونتاكت، النور، الرجوع، وتجاوز السرعة — بفلاتر."],
+      ["🛡️", "وضع الصيانة / السايس", "حدّد نطاق وسرعة قصوى قبل ما تسيب العربية، والتطبيق يسجّل أي خروج أو تجاوز."],
+      ["📊", "تقرير تقييم السائق", "تقرير لكل فترة: الرحلات والمسافة والمخالفات والتقييم."],
+      ["🚨", "تنبيه السرعة القصوى", "صوت وتسجيل الحدث والمكان لو عدّيت الحد اللي تختاره."],
+      ["🕒", "ساعة مضبوطة من الـ GPS", "الشاشة بتنسى الساعة كل ما تتقفل؛ التطبيق بيظبطها من الأقمار الصناعية."],
+      ["🎨", "مظهر بيتبع النور", "ولّع النور يقلب غامق، طفّيه يرجع فاتح — اختياري."],
+      ["⬇️", "تحديث تلقائي", "التطبيق بيشوف الإصدارات الجديدة ويحدّث نفسه، ويعرض الجديد في كل إصدار."],
+    ],
+    en: [
+      ["🗺️", "GPS trip tracking", "Automatic recording with no taps: distance, duration, average and top speed and the route of every trip, timed by GPS."],
+      ["💡", "Car alerts", "\"Lights left on\" when you switch off, \"dark with lights off\" using sunset from your position, and a handbrake warning."],
+      ["🎵", "Bluetooth music", "Track title, artist and progress, with previous, play and next for your phone right on the home screen."],
+      ["↩️", "Reverse camera & recording", "Automatic video recording when you shift into reverse, from the real gear signal, with a reverse counter."],
+      ["🅿️", "Where did I park?", "Your location is saved when you switch off, and opens on the map in one tap."],
+      ["📋", "Ignition log", "Every event on its own: ignition on/off, lights, reverse and speeding — with filters."],
+      ["🛡️", "Valet mode", "Set a zone and a speed cap before handing over the car, and every exit or overspeed is logged."],
+      ["📊", "Driver scorecard", "A report for any period: trips, distance, violations and a score."],
+      ["🚨", "Speed limit alert", "A beep plus the event and location logged when you pass your chosen limit."],
+      ["🕒", "Clock set from GPS", "The head unit forgets the time on every power-off; IQ Car sets it from the satellites."],
+      ["🎨", "Theme follows the lights", "Lights on turns the app dark, lights off turns it light — optional."],
+      ["⬇️", "Automatic updates", "The app finds new releases, updates itself and shows what changed."],
+    ],
+  };
+
+  const STEPS = {
+    ar: [
+      ["افتح الصفحة دي من متصفح الشاشة", "أو نزّل ملف الـ APK على فلاشة ووصّلها بالشاشة."],
+      ["دوس «تحميل التطبيق» وافتح الملف", "لو طلب إذن «تثبيت من مصادر غير معروفة» وافق للمتصفح أو مدير الملفات."],
+      ["افتح آي كيو كار ووافق على الأذونات", "الموقع (GPS) والكاميرا والمايك والإشعارات — عشان التسجيل والتنبيهات تشتغل."],
+      ["التحديثات بعد كده تلقائي", "من الإعدادات ← تحديث التطبيق، من غير ما ترجع للصفحة دي."],
+    ],
+    en: [
+      ["Open this page in the head unit's browser", "Or put the APK on a USB stick and plug it into the head unit."],
+      ["Tap Download and open the file", "If it asks to allow installs from unknown sources, allow it for the browser or file manager."],
+      ["Open IQ Car and grant the permissions", "Location (GPS), camera, microphone and notifications — so recording and alerts work."],
+      ["Later updates are automatic", "From Settings → Update app, without coming back here."],
+    ],
+  };
+
+  let releases = null;
+  let language = chooseLanguage();
+  let theme = chooseTheme();
+
+  function chooseLanguage() {
+    try {
+      const saved = localStorage.getItem(LANGUAGE_KEY);
+      if (saved && TEXT[saved]) return saved;
+    } catch (_) {}
+    return (navigator.language || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
+  }
+
+  function chooseTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+    } catch (_) {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function inline(s) {
+    return escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function renderMarkdown(md) {
+    const out = [];
+    let list = null;
+    const closeList = () => {
+      if (list) {
+        out.push(`<ul>${list.join("")}</ul>`);
+        list = null;
+      }
+    };
+    for (const raw of (md || "").split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) {
+        closeList();
+        continue;
+      }
+      if (/^##\s+IQ Car/i.test(line)) continue;
+      const heading = line.match(/^#{2,4}\s+(.*)$/);
+      const bullet = line.match(/^[-*•]\s+(.*)$/);
+      if (heading) {
+        closeList();
+        out.push(`<h3>${inline(heading[1])}</h3>`);
+      } else if (bullet) {
+        list = list || [];
+        list.push(`<li>${inline(bullet[1])}</li>`);
+      } else {
+        closeList();
+        out.push(`<p>${inline(line)}</p>`);
+      }
+    }
+    closeList();
+    return out.join("");
+  }
+
+  function apkOf(release) {
+    return (release.assets || []).find((a) => (a.name || "").toLowerCase().endsWith(".apk")) || null;
+  }
+
+  function versionOf(release) {
+    return (release.tag_name || "").replace(/^v/i, "");
+  }
+
+  function dateOf(release) {
+    const d = release.published_at ? new Date(release.published_at) : null;
+    if (!d || isNaN(d)) return "";
+    return d.toLocaleDateString(language === "ar" ? "ar-EG" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  function sizeText(bytes) {
+    return TEXT[language].megabytes(Math.round(bytes / BYTES_PER_MEGABYTE));
+  }
+
+  function applyText() {
+    const text = TEXT[language];
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.title = text.title;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const value = text[el.dataset.i18n];
+      if (typeof value === "string") el.textContent = value;
+    });
+    document.getElementById("language-toggle").textContent = text.switchTo;
+  }
+
+  function applyFeatures() {
+    const grid = document.getElementById("feature-grid");
+    grid.replaceChildren(...FEATURES[language].map(([icon, title, body]) => {
+      const card = document.createElement("article");
+      card.className = "feature-card";
+      const i = document.createElement("span");
+      i.className = "feature-icon";
+      i.textContent = icon;
+      const h = document.createElement("h3");
+      h.textContent = title;
+      const p = document.createElement("p");
+      p.textContent = body;
+      card.append(i, h, p);
+      return card;
+    }));
+  }
+
+  function applySteps() {
+    const list = document.getElementById("step-list");
+    list.replaceChildren(...STEPS[language].map(([title, body], index) => {
+      const li = document.createElement("li");
+      const num = document.createElement("span");
+      num.className = "step-num";
+      num.textContent = String(index + 1);
+      const wrap = document.createElement("div");
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const p = document.createElement("p");
+      p.textContent = body;
+      wrap.append(strong, p);
+      li.append(num, wrap);
+      return li;
+    }));
+  }
+
+  function applyLatest() {
+    const text = TEXT[language];
+    const latest = releases && releases[0];
+    const apk = latest && apkOf(latest);
+    const link = document.getElementById("primary-link");
+    const meta = document.getElementById("primary-meta");
+    const header = document.getElementById("header-version");
+    const section = document.getElementById("whats-new");
+
+    if (!latest || !apk) {
+      link.href = RELEASES_PAGE;
+      meta.textContent = "";
+      header.hidden = true;
+      section.hidden = true;
+      return;
+    }
+
+    const version = versionOf(latest);
+    link.href = apk.browser_download_url;
+    meta.textContent = `${text.version(version)} · ${sizeText(apk.size)}`;
+    header.textContent = `v${version}`;
+    header.hidden = false;
+
+    document.getElementById("whats-new-title").textContent = text.whatsNew(version);
+    document.getElementById("whats-new-date").textContent = dateOf(latest);
+    document.getElementById("whats-new-body").innerHTML = renderMarkdown(latest.body);
+    document.getElementById("footer-version").textContent = text.footer(version, dateOf(latest));
+    section.hidden = false;
+  }
+
+  function applyChangelog() {
+    const text = TEXT[language];
+    const list = document.getElementById("release-list");
+    if (!releases || !releases.length) {
+      list.replaceChildren();
+      return;
+    }
+    list.replaceChildren(...releases.map((release, index) => {
+      const item = document.createElement("details");
+      item.className = "release-item";
+      item.open = index === 0;
+      const summary = document.createElement("summary");
+      const name = document.createElement("span");
+      name.className = "release-name";
+      name.textContent = `v${versionOf(release)}`;
+      const date = document.createElement("span");
+      date.className = "release-date";
+      date.textContent = dateOf(release);
+      summary.append(name, date);
+      if (index === 0) {
+        const tag = document.createElement("span");
+        tag.className = "latest-tag";
+        tag.textContent = text.latestTag;
+        summary.append(tag);
+      }
+      const body = document.createElement("div");
+      body.className = "release-body";
+      body.innerHTML = renderMarkdown(release.body);
+      const apk = apkOf(release);
+      if (apk) {
+        const a = document.createElement("a");
+        a.className = "btn btn-subtle btn-sm";
+        a.href = apk.browser_download_url;
+        a.textContent = `${text.download} · ${sizeText(apk.size)}`;
+        body.append(a);
+      }
+      item.append(summary, body);
+      return item;
+    }));
+  }
+
+  function render() {
+    document.documentElement.dataset.theme = theme;
+    applyText();
+    applyFeatures();
+    applySteps();
+    applyLatest();
+    applyChangelog();
+  }
+
+  document.getElementById("language-toggle").addEventListener("click", () => {
+    language = language === "ar" ? "en" : "ar";
+    try { localStorage.setItem(LANGUAGE_KEY, language); } catch (_) {}
+    render();
+  });
+
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    document.documentElement.dataset.theme = theme;
+  });
+
+  render();
+  fetch(API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-cache" })
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })
+    .then((list) => {
+      releases = list
+        .filter((r) => !r.draft && !r.prerelease)
+        .sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+      render();
+    })
+    .catch(() => {
+      const note = document.getElementById("status-note");
+      note.textContent = TEXT[language].loadFailed;
+    });
+})();
